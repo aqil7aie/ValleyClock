@@ -1,8 +1,11 @@
 /**
- * Valley Clock v1.0.0 — deterministic in-world clock for SillyTavern.
+ * Valley Clock v1.1.0 — deterministic in-world clock for SillyTavern.
  *
  * What it does:
- *  - Keeps an in-world clock (date + 24h time) PER CHAT, stored in chatMetadata.
+ *  - Keeps an in-world clock (date + weekday + 24h time) PER CHAT, stored
+ *    in chatMetadata. The weekday is computed from the date itself, so it
+ *    can never drift; the year is the roleplay's own year, set by the user
+ *    in the Clock start settings (new chats and Reset use it).
  *  - Time advances in code only: X minutes per user message, plus an
  *    optional real-time tick. ZERO model calls, ZERO network, ZERO tokens.
  *  - Injects the current date/time into the prompt at depth 0 as a system
