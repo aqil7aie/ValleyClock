@@ -1,0 +1,256 @@
+/* Valley Clock — style.css
+ * Every selector is prefixed with `aqclock-`. Nothing here targets
+ * SillyTavern's own elements, classes or ids, and there are no global
+ * selectors and no !important. The bar is designed to sit inside ST's
+ * #chat element as a sticky strip; it also works as a fixed fallback.
+ */
+
+/* ---- Design tokens (shared with preview.html) ---- */
+.aqclock-bar {
+    --aqclock-bg: rgba(22, 24, 31, 0.95);
+    --aqclock-bg-2: #1e212b;
+    --aqclock-border: rgba(255, 255, 255, 0.09);
+    --aqclock-text: #ece7db;
+    --aqclock-muted: #9a93a6;
+    --aqclock-accent: #d8b45a;
+    --aqclock-accent-dim: rgba(216, 180, 90, 0.14);
+    --aqclock-radius: 12px;
+
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 4px 8px;
+    background: var(--aqclock-bg);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--aqclock-border);
+    color: var(--aqclock-text);
+    font-family: inherit;
+    line-height: 1.2;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Fallback when ST's #chat element is not found (other frontends). */
+.aqclock-bar.aqclock-fallback {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+/* ---- Icon buttons: 44px touch targets ---- */
+.aqclock-bar .aqclock-icon {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--aqclock-accent);
+    cursor: pointer;
+}
+
+.aqclock-bar .aqclock-icon:hover,
+.aqclock-bar .aqclock-icon:focus-visible {
+    background: var(--aqclock-accent-dim);
+    border-color: var(--aqclock-border);
+    outline: none;
+}
+
+.aqclock-bar .aqclock-icon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+.aqclock-bar .aqclock-icon.aqclock-paused {
+    color: var(--aqclock-muted);
+}
+
+/* ---- Readout: date + time, centred, never wraps badly ---- */
+.aqclock-bar .aqclock-readout {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.aqclock-bar .aqclock-date {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--aqclock-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.aqclock-bar .aqclock-time {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--aqclock-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.aqclock-bar .aqclock-daypart {
+    display: inline-flex;
+    align-items: center;
+    color: var(--aqclock-accent);
+    flex: 0 0 auto;
+}
+
+.aqclock-bar .aqclock-daypart svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+/* ---- Speed pill ---- */
+.aqclock-bar .aqclock-speed {
+    flex: 0 0 auto;
+    min-width: 40px;
+    padding: 4px 8px;
+    border: 1px solid var(--aqclock-accent);
+    border-radius: 999px;
+    background: var(--aqclock-accent-dim);
+    color: var(--aqclock-accent);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.aqclock-bar .aqclock-speed.aqclock-speed-off {
+    border-color: var(--aqclock-border);
+    background: transparent;
+    color: var(--aqclock-muted);
+}
+
+/* ---- Settings popover (opens from the gear icon) ---- */
+.aqclock-bar .aqclock-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 8px;
+    width: min(280px, calc(100vw - 24px));
+    box-sizing: border-box;
+    padding: 12px;
+    background: var(--aqclock-bg-2);
+    border: 1px solid var(--aqclock-border);
+    border-radius: var(--aqclock-radius);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    color: var(--aqclock-text);
+    z-index: 20;
+}
+
+.aqclock-bar .aqclock-popover[hidden] {
+    display: none;
+}
+
+.aqclock-bar .aqclock-pop-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+}
+
+.aqclock-bar .aqclock-pop-row + .aqclock-pop-row {
+    border-top: 1px solid var(--aqclock-border);
+}
+
+.aqclock-bar .aqclock-pop-label {
+    font-size: 13px;
+    color: var(--aqclock-muted);
+}
+
+.aqclock-bar .aqclock-pop-btns {
+    display: flex;
+    gap: 4px;
+}
+
+.aqclock-bar .aqclock-pop-btn {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid var(--aqclock-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--aqclock-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.aqclock-bar .aqclock-pop-btn.aqclock-active {
+    border-color: var(--aqclock-accent);
+    background: var(--aqclock-accent-dim);
+    color: var(--aqclock-accent);
+    font-weight: 600;
+}
+
+.aqclock-bar .aqclock-pop-value {
+    min-width: 52px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.aqclock-bar .aqclock-pop-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.aqclock-bar .aqclock-pop-toggle input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--aqclock-accent);
+    cursor: pointer;
+}
+
+.aqclock-bar .aqclock-pop-reset {
+    width: 100%;
+    min-height: 40px;
+    margin-top: 4px;
+    border: 1px solid var(--aqclock-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--aqclock-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.aqclock-bar .aqclock-pop-reset:hover {
+    border-color: var(--aqclock-accent);
+    color: var(--aqclock-accent);
+}
+
+/* ---- Small screens: shrink the date, keep the time big ---- */
+@media (max-width: 380px) {
+    .aqclock-bar .aqclock-date {
+        font-size: 12px;
+    }
+    .aqclock-bar .aqclock-time {
+        font-size: 17px;
+    }
+    .aqclock-bar .aqclock-readout {
+        gap: 6px;
+    }
+}
