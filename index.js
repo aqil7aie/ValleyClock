@@ -1,11 +1,15 @@
 /**
- * Valley Clock v1.2.0 — deterministic in-world clock for SillyTavern.
+ * Valley Clock v1.3.0 — deterministic in-world clock for SillyTavern.
  *
  * What it does:
  *  - Keeps an in-world clock (date + weekday + 24h time) PER CHAT, stored
  *    in chatMetadata. The weekday is computed from the date itself, so it
  *    can never drift; the year is the roleplay's own year, set by the user
  *    in the Clock start settings (new chats and Reset use it).
+ *  - The date is shown and injected in labeled form — "Y2026, M 09, D 11"
+ *    (Y = year, M = month, D = day) — so the model can never confuse the
+ *    month and the day. No month names anywhere in the display or the
+ *    prompt.
  *  - Set the CURRENT clock directly: the Extensions drawer has a
  *    "Current clock (this chat)" section, and the gear popover has
  *    date/time pickers with an Apply button. Either one writes the new
@@ -185,7 +189,8 @@ function buildPromptText() {
     }
     return [
         '[Valley Clock — in-world time]',
-        `In-world date and time: ${formatDateLong(clock)} — ${formatTime(clock)} (${daypart(clock)}).`,
+        `Today is ${formatDateLong(clock)}, ${formatTime(clock)} (${daypart(clock)}).`,
+        'Date format: Y = year, M = month, D = day. So "Y2026, M 09, D 11" means year 2026, month 9, day 11.',
         'Use this ONLY to decide what NPCs are doing, which places are open, and which events can happen. Do not announce the time unless asked.',
         'The character does NOT know the exact time unless the scene makes it knowable (a visible clock, sunlight, church bells, or similar). Never have the character state the time or date unless they could plausibly know it.',
     ].join('\n');
