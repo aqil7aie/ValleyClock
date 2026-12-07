@@ -1,8 +1,8 @@
 /* Valley Clock — style.css
  * Every selector is prefixed with `aqclock-`. Nothing here targets
  * SillyTavern's own elements, classes or ids, and there are no global
- * selectors and no !important. The bar is designed to sit inside ST's
- * #chat element as a sticky strip; it also works as a fixed fallback.
+ * selectors and no !important. The bar is a compact centred pill inside
+ * ST's #chat element; it also works as a fixed fallback strip.
  */
 
 /* ---- Design tokens (shared with preview.html) ---- */
@@ -23,12 +23,16 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 48px;
-    padding: 4px 8px;
+    min-height: 44px;
+    width: calc(100% - 16px);
+    max-width: 420px;
+    margin: 6px auto;
+    padding: 2px 6px;
     background: var(--aqclock-bg);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
-    border-bottom: 1px solid var(--aqclock-border);
+    border: 1px solid var(--aqclock-border);
+    border-radius: 999px;
     color: var(--aqclock-text);
     font-family: inherit;
     line-height: 1.2;
@@ -68,8 +72,8 @@
 }
 
 .aqclock-bar .aqclock-icon svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     display: block;
 }
 
@@ -84,14 +88,14 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
 }
 
 .aqclock-bar .aqclock-date {
-    font-size: 13px;
+    font-size: 12px;
     letter-spacing: 0.02em;
     color: var(--aqclock-muted);
     overflow: hidden;
@@ -99,7 +103,7 @@
 }
 
 .aqclock-bar .aqclock-time {
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--aqclock-text);
@@ -122,13 +126,13 @@
 /* ---- Speed pill ---- */
 .aqclock-bar .aqclock-speed {
     flex: 0 0 auto;
-    min-width: 40px;
-    padding: 4px 8px;
+    min-width: 36px;
+    padding: 3px 7px;
     border: 1px solid var(--aqclock-accent);
     border-radius: 999px;
     background: var(--aqclock-accent-dim);
     color: var(--aqclock-accent);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -242,13 +246,56 @@
     color: var(--aqclock-accent);
 }
 
+/* ---- Set date & time (gear popover): native pickers, dark scheme ---- */
+.aqclock-bar .aqclock-pop-date,
+.aqclock-bar .aqclock-pop-time {
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 4px 8px;
+    border: 1px solid var(--aqclock-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--aqclock-text);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color-scheme: dark;
+}
+
+.aqclock-bar .aqclock-pop-date {
+    max-width: 158px;
+}
+
+.aqclock-bar .aqclock-pop-time {
+    max-width: 96px;
+}
+
+/* ---- Settings panel grid (Extensions drawer) ---- */
+.aqclock-settings .aqclock-start-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+}
+
+.aqclock-settings .aqclock-start-grid label {
+    flex: 1 1 48px;
+    min-width: 0;
+    font-size: 12px;
+}
+
+.aqclock-settings .aqclock-start-grid input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 2px;
+}
+
 /* ---- Small screens: shrink the date, keep the time big ---- */
 @media (max-width: 380px) {
     .aqclock-bar .aqclock-date {
-        font-size: 12px;
+        font-size: 11px;
     }
     .aqclock-bar .aqclock-time {
-        font-size: 17px;
+        font-size: 16px;
     }
     .aqclock-bar .aqclock-readout {
         gap: 6px;
