@@ -16,6 +16,15 @@ export const MONTH_NAMES_SHORT = [
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
+export const WEEKDAY_NAMES = [
+    'Sunday', 'Monday', 'Tuesday', 'Wednesday',
+    'Thursday', 'Friday', 'Saturday',
+];
+
+export const WEEKDAY_NAMES_SHORT = [
+    'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
+];
+
 /** Gregorian leap year: divisible by 4, not by 100 unless also by 400. */
 export function isLeapYear(year) {
     return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
@@ -80,16 +89,50 @@ export function formatTime(state) {
     return String(s.hour).padStart(2, '0') + ':' + String(s.minute).padStart(2, '0');
 }
 
-/** "12 January, Year 1" — full date for the prompt. */
-export function formatDateLong(state) {
-    const s = normalizeState(state);
-    return `${s.day} ${MONTH_NAMES[s.month - 1]}, Year ${s.year}`;
+/**
+ * Days before 1 January of the given year (proleptic Gregorian).
+ * Year 1 contributes 0; every later year adds 365 or 366 days.
+ */
+export function daysBeforeYear(year) {
+    const y = Math.max(1, Math.trunc(year)) - 1;
+    return 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400);
 }
 
-/** "Year 1 · 12 Jan" — compact date for the HUD bar. */
+/**
+ * Weekday of a date, 0 = Sunday … 6 = Saturday.
+ * Deterministic pure math (Rata Die): day 0 — 1 January, Year 1 — was a
+ * Monday, so weekday = (1 + days since then) mod 7. Verified against the
+ * real calendar: 2026-01-01 Thursday, 2000-01-01 Saturday,
+ * 2024-02-29 Thursday, 1900-03-01 Thursday, 2000-02-29 Tuesday.
+ */
+export function weekday(state) {
+    const s = normalizeState(state);
+    let days = daysBeforeYear(s.year);
+    for (let m = 1; m < s.month; m++) days += daysInMonth(s.year, m);
+    days += s.day - 1;
+    return (1 + days) % 7;
+}
+
+/** "Monday" — full weekday name for a date. */
+export function weekdayName(state) {
+    return WEEKDAY_NAMES[weekday(state)];
+}
+
+/** "Mon" — short weekday name for a date. */
+export function weekdayShort(state) {
+    return WEEKDAY_NAMES_SHORT[weekday(state)];
+}
+
+/** "Monday, 12 January 2026" — full date with weekday, for the prompt. */
+export function formatDateLong(state) {
+    const s = normalizeState(state);
+    return `${weekdayName(s)}, ${s.day} ${MONTH_NAMES[s.month - 1]} ${s.year}`;
+}
+
+/** "Mon · 12 Jan 2026" — compact date with weekday, for the HUD bar. */
 export function formatDateShort(state) {
     const s = normalizeState(state);
-    return `Year ${s.year} · ${s.day} ${MONTH_NAMES_SHORT[s.month - 1]}`;
+    return `${weekdayShort(s)} · ${s.day} ${MONTH_NAMES_SHORT[s.month - 1]} ${s.year}`;
 }
 
 /** Day (06:00–17:59) or night (18:00–05:59). */
