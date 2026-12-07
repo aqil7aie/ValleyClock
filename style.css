@@ -24,8 +24,11 @@
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    width: calc(100% - 16px);
-    max-width: 420px;
+    /* Shrink-wrapped to the content: the pill grows with the date and
+       never squeezes it — no ellipsis, no clipping. Still capped so it
+       can never run wider than the chat on a narrow phone. */
+    width: max-content;
+    max-width: calc(100% - 16px);
     margin: 6px auto;
     padding: 2px 6px;
     background: var(--aqclock-bg);
@@ -45,6 +48,8 @@
     top: 0;
     left: 0;
     right: 0;
+    width: calc(100% - 16px);
+    max-width: none;
 }
 
 /* ---- Icon buttons: 44px touch targets ---- */
@@ -77,11 +82,7 @@
     display: block;
 }
 
-.aqclock-bar .aqclock-icon.aqclock-paused {
-    color: var(--aqclock-muted);
-}
-
-/* ---- Readout: date + time, centred, never wraps badly ---- */
+/* ---- Readout: date + time + sun/moon, centred, never truncated ---- */
 .aqclock-bar .aqclock-readout {
     flex: 1 1 auto;
     min-width: 0;
@@ -91,15 +92,15 @@
     gap: 6px;
     text-align: center;
     white-space: nowrap;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .aqclock-bar .aqclock-date {
+    flex: 0 0 auto;
     font-size: 11px;
     letter-spacing: 0.02em;
     color: var(--aqclock-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
 }
 
 .aqclock-bar .aqclock-time {
@@ -121,27 +122,6 @@
     width: 16px;
     height: 16px;
     display: block;
-}
-
-/* ---- Speed pill ---- */
-.aqclock-bar .aqclock-speed {
-    flex: 0 0 auto;
-    min-width: 32px;
-    padding: 3px 6px;
-    border: 1px solid var(--aqclock-accent);
-    border-radius: 999px;
-    background: var(--aqclock-accent-dim);
-    color: var(--aqclock-accent);
-    font-size: 11px;
-    font-weight: 600;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-}
-
-.aqclock-bar .aqclock-speed.aqclock-speed-off {
-    border-color: var(--aqclock-border);
-    background: transparent;
-    color: var(--aqclock-muted);
 }
 
 /* ---- Settings popover (opens from the gear icon) ---- */
@@ -229,7 +209,8 @@
     cursor: pointer;
 }
 
-.aqclock-bar .aqclock-pop-reset {
+.aqclock-bar .aqclock-pop-reset,
+.aqclock-bar .aqclock-pop-apply {
     width: 100%;
     min-height: 40px;
     margin-top: 4px;
@@ -241,32 +222,49 @@
     cursor: pointer;
 }
 
-.aqclock-bar .aqclock-pop-reset:hover {
+.aqclock-bar .aqclock-pop-reset:hover,
+.aqclock-bar .aqclock-pop-apply:hover {
     border-color: var(--aqclock-accent);
     color: var(--aqclock-accent);
 }
 
-/* ---- Set date & time (gear popover): native pickers, dark scheme ---- */
-.aqclock-bar .aqclock-pop-date,
-.aqclock-bar .aqclock-pop-time {
+/* ---- Set date & time (gear popover): typed Y/M/D and H:M fields ---- */
+.aqclock-bar .aqclock-pop-fields {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.aqclock-bar .aqclock-pop-field {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--aqclock-muted);
+}
+
+.aqclock-bar .aqclock-pop-colon {
+    font-size: 13px;
+    color: var(--aqclock-muted);
+}
+
+.aqclock-bar .aqclock-pop-num {
     box-sizing: border-box;
+    width: 40px;
     min-height: 36px;
-    padding: 4px 8px;
+    padding: 4px 4px;
     border: 1px solid var(--aqclock-border);
     border-radius: 8px;
     background: transparent;
     color: var(--aqclock-text);
     font-size: 13px;
+    text-align: center;
     font-variant-numeric: tabular-nums;
     color-scheme: dark;
 }
 
-.aqclock-bar .aqclock-pop-date {
-    max-width: 158px;
-}
-
-.aqclock-bar .aqclock-pop-time {
-    max-width: 96px;
+.aqclock-bar .aqclock-pop-num.aqclock-pop-year {
+    width: 58px;
 }
 
 /* ---- Settings panel grid (Extensions drawer) ---- */
