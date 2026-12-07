@@ -1,0 +1,104 @@
+# Valley Clock v1.0.0 — deterministic in-world clock for SillyTavern
+
+A small, dependency-free SillyTavern extension: a fixed in-world clock
+(date + 24h time) that the AI cannot argue with. The model only writes
+the story — the clock, the date and the rules are owned by code.
+
+**Zero model calls. Zero network. Zero tokens.** Time advances in code
+only: X minutes per user message, plus an optional real-time tick.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `preview.html` | Standalone theme preview — open it in any browser. Shows the clock bar exactly as it looks in SillyTavern (the bar CSS is copied verbatim from `style.css`), with a live demo: Send advances +30 min, the clock icon pauses/resumes, the gear opens the controls. |
+| `ValleyClock/` | The extension itself (installable). |
+| `ValleyClock-v1.zip` | Zip of `ValleyClock/` — ready to install. |
+
+## What v1 does
+
+- **Deterministic clock, per chat.** Each chat has its own clock (year / month / day / hour / minute), stored in the chat's metadata, so it survives reloads and rerolls. Default start: Year 1, January 1, 08:00.
+- **Correct date rollover.** Real month lengths and the full Gregorian leap-year rule (÷4, not ÷100 unless ÷400). Verified by 14 automated checks (Feb 29 on leap years, 1900 vs 2000, year rollover, negative minutes, 30-day jumps).
+- **Two ways time moves** (both user-controlled):
+  - *Minutes per message* (default 30): added every time you send a message.
+  - *Real-time tick* (off by default): every 5 real seconds the clock advances by the speed you pick — ×1 / ×2 / ×4 / ×8 game-minutes per tick.
+- **Prompt injection at depth 0.** On every generation the current date/time is injected as a system message, with hard-rule wording: the time is for event logic only (what NPCs do, what is open, what can happen); the character does **not** know the exact time unless the scene makes it knowable (a visible clock, sunlight, bells).
+- **"No clock here" mode (per chat).** When on, the time *value* is withheld from the character ("The character cannot know the time here") while the clock keeps advancing silently for event logic. For dungeons, windowless rooms, anywhere time should be unknowable.
+- **HUD bar.** A slim bar pinned to the top of the chat area (above the first message, stays while scrolling): date + time + day/night icon + speed pill + two icons. **Clock icon** = pause/resume the tick. **Gear icon** = small popover (speed, minutes/message, "No clock here", reset). Dark, gold-accent theme. All CSS is namespaced (`aqclock-` prefix only) — no global selectors, no `!important`, nothing of SillyTavern's CSS is touched. Touch targets are 44px (mobile-first).
+- **Settings panel** (Extensions drawer): enable/disable, minutes per message, tick on/off + speed, start date/time, "new chats start in No clock here", reset current chat clock.
+
+## What v1 deliberately does NOT do (yet)
+
+- No seasons or weather — date only.
+- No automatic event triggers (no World Info entries are generated). The clock *informs* the model; it does not fire events by itself. That is the next layer.
+- No per-character clocks — one clock per chat.
+- No advance on AI replies — time moves on your messages and on the tick only.
+- No special group-chat handling — a group chat shares one clock like any chat.
+
+## Install
+
+**Option A — SillyTavern server (Termux / PC):** unzip `ValleyClock-v1.zip`,
+copy the `ValleyClock` folder into your extensions directory, then restart
+SillyTavern:
+
+```
+data/<your-user-handle>/extensions/ValleyClock/
+```
+
+(or `public/scripts/extensions/third-party/ValleyClock/` on older layouts).
+Then enable it under **Extensions → Manage extensions** — it appears as
+"Valley Clock".
+
+**Option B — SillyTavern Android app:** the app's **Extensions → Install
+extension** takes a URL, so host the zip somewhere direct-downloadable
+(first choice: your own Drive link that serves the file), or copy the
+folder into the app's extensions directory with a file manager and
+restart the app.
+
+After install, open any chat: the bar appears at the top of the chat
+area. Set your start date and speed in the Extensions drawer
+(Valley Clock panel) or from the bar's gear icon.
+
+## Neconyan compatibility — finding
+
+Researched from platberlitz's own docs (neconyan site + handbook,
+"Making extensions"):
+
+- **Neconyan keeps "much of SillyTavern's extension format"** and gives
+  extension code a compatibility context (SillyTavern compat version
+  **1.18.1**). So the extension *format*, `getContext`, events and prompt
+  injection are expected to be available.
+- **BUT the author warns explicitly:** "extensions that depend on
+  SillyTavern's page layout might not work" and the compat number "doesn't
+  prove that every old extension's selectors, prompt interception or layout
+  will work."
+- **Valley Clock's verdict:** the *core* (clock math, prompt injection,
+  events) should load on Neconyan. The *HUD bar* is the risk: it anchors
+  to SillyTavern's `#chat` element, and Neconyan's layout differs. The
+  extension handles this with a fallback — if `#chat` is not found it
+  renders as a fixed strip at the top of the viewport instead of a
+  sticky in-chat bar. **This is unproven on a real Neconyan install and
+  needs a live test on 1.6.1** (install it, open a chat, check the bar
+  is at the top; if it floats instead of sticking, that is the fallback
+  doing its job — report it and the bar gets a Neconyan-specific anchor).
+
+## Assumptions (flagged, not hidden)
+
+1. `setExtensionPrompt(key, text, IN_PROMPT, 0, false, SYSTEM)` — signature
+   and `extension_prompt_types` (`IN_PROMPT: 0, IN_CHAT: 1, BEFORE_PROMPT: 2`)
+   verified from current SillyTavern source (npc-memory commit, SillyNPC)
+   and the official extension docs. ST's docs warn script.js imports can
+   change; this uses the documented import pattern.
+2. `GENERATE_BEFORE_COMBINE_PROMPTS` event — used by other current
+   extensions (Campaign Studio); the code checks it exists before
+   subscribing, so older cores just skip that hook.
+3. Per-chat state lives in `chatMetadata` (saved with the chat file) with
+   `saveChatConditional()` called after writes; guarded, so if the API is
+   absent the clock still works in-memory for the session.
+4. HUD anchors to `#chat` (stable SillyTavern layout id); Neconyan
+   fallback is a fixed top strip (see above).
+5. Settings panel is appended to `#extensions_settings2` (the Extensions
+   drawer's right/UI column, per the official example's own guidance).
+6. Nothing in this extension was copied from ST Module Engine (proprietary,
+   all rights reserved) or any other extension — written from the ST API
+   docs only.
