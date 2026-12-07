@@ -127,6 +127,90 @@ export function formatDateLabeled(state) {
     return `Y${y}, M ${m}, D ${d}`;
 }
 
+/**
+ * Smart year: find an EXPLICIT year in a character card's text, or null.
+ * Tight patterns only — the earliest explicit match in the text wins:
+ *  - "year 800", "in the year 800", "the year is 800" (case-insensitive)
+ *  - "800 AD", "800 CE" (with optional dots: "800 A.D.")
+ *  - "سنة 800" / "عام 800"
+ * Never matches: "800 years ago" (the lookahead rejects a number followed
+ * by "years"), counts ("800 soldiers", "300 gold"), or bare numbers
+ * ("it happened in 800"). Deterministic pure text scan — no model calls.
+ */
+export function detectYearFromText(text) {
+    if (!text || typeof text !== 'string') return null;
+    const patterns = [
+        // \b + (?!\d): the number must be whole — "year 800 years ago"
+        // must not backtrack into matching "year 80", and "18000 AD"
+        // must not match as "8000".
+        /\byear\s+(?:is\s+)?(\d{1,4})(?!\d)(?!\s*years\b)/i,
+        /\b(\d{1,4})(?!\d)\s*(?:A\.?D\.?|C\.?E\.?)(?![A-Za-z])/i,
+        /(?:سنة|عام)\s+(\d{1,4})(?!\d)/,
+    ];
+    let best = null;
+    for (const re of patterns) {
+        const m = text.match(re);
+        if (!m) continue;
+        const y = Number(m[1]);
+        if (!Number.isFinite(y) || y < 1 || y > 9999) continue;
+        const idx = (typeof m.index === 'number') ? m.index : 0;
+        if (best === null || idx < best.index) best = { year: y, index: idx };
+    }
+    return best ? best.year : null;
+}
+
+/**
+ * Parse raw date/time field values (strings from typed inputs) into a new
+ * clock state, keeping the current value for anything blank or unparseable.
+ * This is the exact code path the settings panel and the gear popover use:
+ * the user types "2026" into the year field, the rest stay untouched, and
+ * the result is normalised (clamped to a valid date) by normalizeState.
+ * Blank is NOT zero: Number('') is 0, and 0 would wrongly reset the year
+ * to 1 — so blanks fall back to the current value before normalising.
+ */
+export function parseClockFields(raw, current) {
+    const c = normalizeState(current);
+    const pick = (value, fallback) => {
+        if (value === undefined || value === null) return fallback;
+        const text = String(value).trim();
+        if (text === '') return fallback;
+        const n = Number(text);
+        return Number.isFinite(n) ? n : fallback;
+    };
+    return normalizeState({
+        year: pick(raw?.year, c.year),
+        month: pick(raw?.month, c.month),
+        day: pick(raw?.day, c.day),
+        hour: pick(raw?.hour, c.hour),
+        minute: pick(raw?.minute, c.minute),
+    });
+}
+
+/**
+ * The exact system prompt injected at depth 0, built purely from a clock
+ * state (no DOM, no ST imports — so the set-applies chain is unit-testable:
+ * parseClockFields() -> buildPromptText() must show the new values).
+ * The label rule is spelled out in the prompt itself so the model can
+ * never confuse which number is the month and which is the day.
+ */
+export function buildPromptText(clock, noClockHere) {
+    const s = normalizeState(clock);
+    if (noClockHere) {
+        return [
+            '[Valley Clock — in-world time]',
+            'The character is somewhere with no way to tell the time — no clock, no sunlight, no bells. The character cannot know the time here. Do NOT state or guess the time or date.',
+            '(The in-world clock keeps advancing silently for event logic; the character simply cannot know it.)',
+        ].join('\n');
+    }
+    return [
+        '[Valley Clock — in-world time]',
+        `Today is ${formatDateLong(s)}, ${formatTime(s)} (${daypart(s)}).`,
+        'Date format: Y = year, M = month, D = day. So "Y2026, M 09, D 11" means year 2026, month 9, day 11.',
+        'Use this ONLY to decide what NPCs are doing, which places are open, and which events can happen. Do not announce the time unless asked.',
+        'The character does NOT know the exact time unless the scene makes it knowable (a visible clock, sunlight, church bells, or similar). Never have the character state the time or date unless they could plausibly know it.',
+    ].join('\n');
+}
+
 /** "Monday — Y2026, M 09, D 11" — full date with weekday, for the prompt. */
 export function formatDateLong(state) {
     const s = normalizeState(state);
