@@ -1,0 +1,60 @@
+<div id="aqclock-settings" class="aqclock-settings">
+    <div class="inline-drawer">
+        <div class="inline-drawer-toggle inline-drawer-header">
+            <b>Valley Clock</b>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+        </div>
+        <div class="inline-drawer-content">
+            <p class="aqclock-note">Deterministic in-world clock. No model calls, no network, no tokens — time advances in code only.</p>
+
+            <label class="checkbox_label" for="aqclock-enabled">
+                <input id="aqclock-enabled" type="checkbox" />
+                <span>Enable Valley Clock</span>
+            </label>
+
+            <hr class="sysHR" />
+
+            <label for="aqclock-minutes-per-message">Minutes per message</label>
+            <input id="aqclock-minutes-per-message" type="number" class="text_pole" min="0" max="240" step="5" />
+            <small class="aqclock-note">Game-minutes added every time you send a message. 0 = time only moves with the real-time tick.</small>
+
+            <hr class="sysHR" />
+
+            <label class="checkbox_label" for="aqclock-tick-enabled">
+                <input id="aqclock-tick-enabled" type="checkbox" />
+                <span>Real-time tick (clock runs on its own)</span>
+            </label>
+
+            <label for="aqclock-speed">Tick speed — game-minutes every 5 real seconds</label>
+            <select id="aqclock-speed" class="text_pole">
+                <option value="1">×1 — 1 min / 5 s</option>
+                <option value="2">×2 — 2 min / 5 s</option>
+                <option value="4">×4 — 4 min / 5 s</option>
+                <option value="8">×8 — 8 min / 5 s</option>
+            </select>
+
+            <hr class="sysHR" />
+
+            <b>Clock start (used for new chats and Reset)</b>
+            <div class="aqclock-start-grid">
+                <label>Year <input id="aqclock-start-year" type="number" class="text_pole" min="1" max="9999" /></label>
+                <label>Month <input id="aqclock-start-month" type="number" class="text_pole" min="1" max="12" /></label>
+                <label>Day <input id="aqclock-start-day" type="number" class="text_pole" min="1" max="31" /></label>
+                <label>Hour <input id="aqclock-start-hour" type="number" class="text_pole" min="0" max="23" /></label>
+                <label>Minute <input id="aqclock-start-minute" type="number" class="text_pole" min="0" max="59" /></label>
+            </div>
+
+            <hr class="sysHR" />
+
+            <label class="checkbox_label" for="aqclock-noclock-default">
+                <input id="aqclock-noclock-default" type="checkbox" />
+                <span>New chats start in “No clock here” mode</span>
+            </label>
+            <small class="aqclock-note">“No clock here” hides the time from the character (no clock, no sun, no bells) while the clock keeps advancing silently for event logic.</small>
+
+            <hr class="sysHR" />
+
+            <input id="aqclock-reset-btn" class="menu_button" type="button" value="Reset current chat clock" />
+        </div>
+    </div>
+</div>
