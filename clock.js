@@ -6,16 +6,6 @@
  * State shape: { year, month (1-12), day (1-31), hour (0-23), minute (0-59) }
  */
 
-export const MONTH_NAMES = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-export const MONTH_NAMES_SHORT = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
 export const WEEKDAY_NAMES = [
     'Sunday', 'Monday', 'Tuesday', 'Wednesday',
     'Thursday', 'Friday', 'Saturday',
@@ -123,16 +113,30 @@ export function weekdayShort(state) {
     return WEEKDAY_NAMES_SHORT[weekday(state)];
 }
 
-/** "Monday, 12 January 2026" — full date with weekday, for the prompt. */
-export function formatDateLong(state) {
+/**
+ * "Y2026, M 09, D 11" — the date with explicit labels so it can never be
+ * misread: Y = year (4 digits, zero-padded), M = month (2 digits, 01-12),
+ * D = day (2 digits, 01-31). No month names anywhere — a model can never
+ * confuse which number is the month and which is the day.
+ */
+export function formatDateLabeled(state) {
     const s = normalizeState(state);
-    return `${weekdayName(s)}, ${s.day} ${MONTH_NAMES[s.month - 1]} ${s.year}`;
+    const y = String(s.year).padStart(4, '0');
+    const m = String(s.month).padStart(2, '0');
+    const d = String(s.day).padStart(2, '0');
+    return `Y${y}, M ${m}, D ${d}`;
 }
 
-/** "Mon · 12 Jan 2026" — compact date with weekday, for the HUD bar. */
+/** "Monday — Y2026, M 09, D 11" — full date with weekday, for the prompt. */
+export function formatDateLong(state) {
+    const s = normalizeState(state);
+    return `${weekdayName(s)} — ${formatDateLabeled(s)}`;
+}
+
+/** "Mon · Y2026, M 09, D 11" — compact date with weekday, for the HUD bar. */
 export function formatDateShort(state) {
     const s = normalizeState(state);
-    return `${weekdayShort(s)} · ${s.day} ${MONTH_NAMES_SHORT[s.month - 1]} ${s.year}`;
+    return `${weekdayShort(s)} · ${formatDateLabeled(s)}`;
 }
 
 /** Day (06:00–17:59) or night (18:00–05:59). */
