@@ -1,11 +1,16 @@
 /**
- * Valley Clock v1.1.0 — deterministic in-world clock for SillyTavern.
+ * Valley Clock v1.2.0 — deterministic in-world clock for SillyTavern.
  *
  * What it does:
  *  - Keeps an in-world clock (date + weekday + 24h time) PER CHAT, stored
  *    in chatMetadata. The weekday is computed from the date itself, so it
  *    can never drift; the year is the roleplay's own year, set by the user
  *    in the Clock start settings (new chats and Reset use it).
+ *  - Set the CURRENT clock directly: the Extensions drawer has a
+ *    "Current clock (this chat)" section, and the gear popover has
+ *    date/time pickers with an Apply button. Either one writes the new
+ *    date/time into this chat's metadata immediately (clamped to a valid
+ *    date — Feb 30 becomes Feb 28/29, month 13 becomes 12, and so on).
  *  - Time advances in code only: X minutes per user message, plus an
  *    optional real-time tick. ZERO model calls, ZERO network, ZERO tokens.
  *  - Injects the current date/time into the prompt at depth 0 as a system
@@ -13,7 +18,8 @@
  *    not know the time unless the scene makes it knowable).
  *  - "No clock here" mode: the time value is withheld from the character
  *    while the clock keeps advancing silently for event logic.
- *  - A slim, namespaced HUD bar pinned at the top of the chat area.
+ *  - A compact centred-pill HUD bar pinned at the top of the chat area
+ *    (max 420px wide, side margins, slim 44px height, 44px touch targets).
  *
  * Written from the SillyTavern extension docs only (manifest.json fields,
  * setExtensionPrompt API, eventSource/event_types, settings via $.get into
@@ -143,6 +149,27 @@ function resetChatClock() {
     renderHud();
 }
 
+/**
+ * Set the CURRENT chat's clock to an exact date/time (from the settings
+ * panel or the gear popover). The new value is normalised (clamped to a
+ * valid date) and saved to this chat's metadata right away; the prompt
+ * and HUD update immediately. Blank fields keep their current value —
+ * callers pass the current clock for anything the user left untouched.
+ */
+function setCurrentClock(next) {
+    const current = getChatState();
+    setChatState({ clock: normalizeState(next), noClockHere: current.noClockHere });
+    applyPrompt();
+    renderHud();
+    syncSettingsPanel();
+}
+
+/** "2026-12-07" — a clock state as an <input type="date"> value. */
+function toDateInputValue(clock) {
+    const s = normalizeState(clock);
+    return `${String(s.year).padStart(4, '0')}-${String(s.month).padStart(2, '0')}-${String(s.day).padStart(2, '0')}`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Prompt injection                                                    */
 /* ------------------------------------------------------------------ */
@@ -254,6 +281,15 @@ function hudHtml() {
             </div>
         </div>
         <div class="aqclock-pop-row">
+            <span class="aqclock-pop-label">Set date</span>
+            <input type="date" class="aqclock-pop-date" aria-label="Set the in-world date" />
+        </div>
+        <div class="aqclock-pop-row">
+            <span class="aqclock-pop-label">Set time</span>
+            <input type="time" class="aqclock-pop-time" aria-label="Set the in-world time" />
+        </div>
+        <button type="button" class="aqclock-pop-reset aqclock-pop-apply">Apply date &amp; time</button>
+        <div class="aqclock-pop-row">
             <label class="aqclock-pop-toggle"><input type="checkbox" class="aqclock-noclock" /> No clock here</label>
         </div>
         <button type="button" class="aqclock-pop-reset">Reset clock to start date</button>
@@ -345,6 +381,30 @@ function wireHud(bar) {
         renderHud();
     });
 
+    // Set the current clock from the popover's native date/time pickers.
+    // A blank field keeps its current value; the result is normalised
+    // (clamped to a valid date) by setCurrentClock.
+    bar.querySelector('.aqclock-pop-apply').addEventListener('click', () => {
+        const current = getChatState().clock;
+        const next = { ...current };
+        const dateVal = bar.querySelector('.aqclock-pop-date').value;
+        const timeVal = bar.querySelector('.aqclock-pop-time').value;
+        if (dateVal) {
+            const [y, m, d] = dateVal.split('-').map(Number);
+            if (Number.isFinite(y) && Number.isFinite(m) && Number.isFinite(d)) {
+                next.year = y; next.month = m; next.day = d;
+            }
+        }
+        if (timeVal) {
+            const [h, mi] = timeVal.split(':').map(Number);
+            if (Number.isFinite(h) && Number.isFinite(mi)) {
+                next.hour = h; next.minute = mi;
+            }
+        }
+        setCurrentClock(next);
+        syncPopover(bar);
+    });
+
     bar.querySelector('.aqclock-pop-reset').addEventListener('click', () => {
         resetChatClock();
         popover.hidden = true;
@@ -362,6 +422,13 @@ function syncPopover(bar) {
     });
     bar.querySelector('.aqclock-min-value').textContent = `${Number(s.minutesPerMessage) || 0} min`;
     bar.querySelector('.aqclock-noclock').checked = getChatState().noClockHere;
+    // Date/time pickers show the current clock. Never overwrite a field
+    // the user is editing right now (a tick or a received message would
+    // otherwise clobber their in-progress input).
+    const dateEl = bar.querySelector('.aqclock-pop-date');
+    if (dateEl && document.activeElement !== dateEl) dateEl.value = toDateInputValue(getChatState().clock);
+    const timeEl = bar.querySelector('.aqclock-pop-time');
+    if (timeEl && document.activeElement !== timeEl) timeEl.value = formatTime(getChatState().clock);
 }
 
 function renderHud() {
@@ -407,6 +474,13 @@ function syncSettingsPanel() {
     set('aqclock-start-hour', s.startHour);
     set('aqclock-start-minute', s.startMinute);
     check('aqclock-noclock-default', s.noClockHereDefault);
+    // "Current clock" fields show this chat's clock (not the start date).
+    const c = getChatState().clock;
+    set('aqclock-now-year', c.year);
+    set('aqclock-now-month', c.month);
+    set('aqclock-now-day', c.day);
+    set('aqclock-now-hour', c.hour);
+    set('aqclock-now-minute', c.minute);
 }
 
 function wireSettingsPanel() {
@@ -455,6 +529,22 @@ function wireSettingsPanel() {
         s.noClockHereDefault = e.target.checked;
         saveSettings();
     });
+    // "Set current chat clock": writes the fields above into THIS chat's
+    // clock right away. A blank field keeps its current value.
+    on('aqclock-set-now-btn', 'click', () => {
+        const cur = getChatState().clock;
+        setCurrentClock({
+            year: num('aqclock-now-year', cur.year),
+            month: num('aqclock-now-month', cur.month),
+            day: num('aqclock-now-day', cur.day),
+            hour: num('aqclock-now-hour', cur.hour),
+            minute: num('aqclock-now-minute', cur.minute),
+        });
+        if (window.toastr) {
+            const c = getChatState().clock;
+            window.toastr.success(`Valley Clock set to ${formatDateLong(c)} — ${formatTime(c)}.`, 'Valley Clock');
+        }
+    });
     on('aqclock-reset-btn', 'click', () => {
         resetChatClock();
         if (window.toastr) window.toastr.info('Valley Clock reset to the start date.', 'Valley Clock');
@@ -469,6 +559,7 @@ function onChatChanged() {
     memoryState = null; // new chat: reload its stored clock (or defaults)
     applyPrompt();
     renderHud();
+    syncSettingsPanel(); // panel shows the new chat's current clock
 }
 
 jQuery(async () => {
