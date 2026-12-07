@@ -1,4 +1,4 @@
-# Valley Clock v1.2.0 — deterministic in-world clock for SillyTavern
+# Valley Clock v1.3.0 — deterministic in-world clock for SillyTavern
 
 A small, dependency-free SillyTavern extension: a fixed in-world clock
 (date + 24h time) that the AI cannot argue with. The model only writes
@@ -13,8 +13,14 @@ only: X minutes per user message, plus an optional real-time tick.
 |---|---|
 | `preview.html` | Standalone theme preview — open it in any browser. Shows the clock bar exactly as it looks in SillyTavern (the bar CSS is copied verbatim from `style.css`), with a live demo: Send advances +30 min, the clock icon pauses/resumes, the gear opens the controls. |
 | `ValleyClock/` | The extension itself (installable). |
-| `ValleyClock-v1.2.zip` | Zip of `ValleyClock/` — ready to install. |
-| `tests/clock.test.mjs` | 41 automated checks for the clock math (run: `node tests/clock.test.mjs`). Weekday expectations verified independently with the system calendar. |
+| `ValleyClock-v1.3.zip` | Zip of `ValleyClock/` — ready to install. |
+| `tests/clock.test.mjs` | 48 automated checks for the clock math (run: `node tests/clock.test.mjs`). Weekday expectations verified independently with the system calendar. |
+
+## New in v1.3 (2026-12-07) — labeled Y/M/D date format
+
+- **The date is now explicit, everywhere.** Bar, prompt injection and settings all use the same labeled form — **Y2026, M 09, D 11** — with the weekday beside it: the bar shows **"Mon · Y2026, M 09, D 11 · 09:30"** and the prompt says **"Today is Monday — Y2026, M 09, D 11, 09:30"**, followed by the spelled-out rule **"Y = year, M = month, D = day"** so the model can never confuse which number is the month and which is the day. The year is zero-padded to 4 digits (Year 1 = Y0001), month and day to 2 digits.
+- **No month names anywhere** in the clock display or the injected prompt — the old "7 December 2026" / "Mon · 7 Dec 2026" forms are gone entirely.
+- **Nothing else changed.** Same set-current controls (settings panel + gear popover, same clamping), same slim pill bar (the date type is 1px smaller so the longer label still fits), same deterministic clock. The stats layer comes next, after the date is proven correct in live play.
 
 ## New in v1.2 (2026-12-07) — set the current clock + slimmer bar
 
@@ -27,14 +33,14 @@ only: X minutes per user message, plus an optional real-time tick.
 
 ## New in v1.1 (2026-12-07) — weekday + real date
 
-- **Weekday, computed from the date.** The bar and the injected prompt now show the day of the week ("Monday, 7 December 2026" in the prompt, "Mon · 7 Dec 2026" on the bar). It is pure date math (Rata Die: 1 January, Year 1 was a Monday), so it can never drift from the date — verified against the real calendar (2026-01-01 Thursday, 2000-01-01 Saturday, 2024-02-29 Thursday, 1900-03-01 Thursday, 2000-02-29 Tuesday). Existing chats get the weekday automatically — it is computed, not stored.
+- **Weekday, computed from the date.** The bar and the injected prompt show the day of the week (in v1.3 form: "Monday — Y2026, M 12, D 07" in the prompt, "Mon · Y2026, M 12, D 07" on the bar). It is pure date math (Rata Die: 1 January, Year 1 was a Monday), so it can never drift from the date — verified against the real calendar (2026-01-01 Thursday, 2000-01-01 Saturday, 2024-02-29 Thursday, 1900-03-01 Thursday, 2000-02-29 Tuesday). Existing chats get the weekday automatically — it is computed, not stored.
 - **Real year.** The date is now a plain year number ("12 January 2026") instead of "Year 1" style. The year is the roleplay's own year: set it in the Extensions drawer → Valley Clock → Clock start → Year (with month/day/hour/minute), then Reset the chat clock. If the roleplay's year is unknown, ask Amani — it can be worked out from the character and setting; if the story has no fixed year, pick one yourself.
 - **No other changes.** Same deterministic clock, same injection, same HUD. The stats layer comes next, after the date is proven correct in live play.
 
-## What v1.2 does
+## What v1.3 does
 
-- **Deterministic clock, per chat.** Each chat has its own clock (year / month / day / hour / minute), stored in the chat's metadata, so it survives reloads and rerolls. Default start: Monday, 1 January 1, 08:00.
-- **Correct date rollover.** Real month lengths and the full Gregorian leap-year rule (÷4, not ÷100 unless ÷400). Verified by 41 automated checks (Feb 29 on leap years, 1900 vs 2000, year rollover, negative minutes, 30-day jumps, weekday on 7 known dates, set-current clamping).
+- **Deterministic clock, per chat.** Each chat has its own clock (year / month / day / hour / minute), stored in the chat's metadata, so it survives reloads and rerolls. Default start: Monday — Y0001, M 01, D 01, 08:00.
+- **Correct date rollover.** Real month lengths and the full Gregorian leap-year rule (÷4, not ÷100 unless ÷400). Verified by 48 automated checks (Feb 29 on leap years, 1900 vs 2000, year rollover, negative minutes, 30-day jumps, weekday on 7 known dates, set-current clamping, labeled Y/M/D formats).
 - **Two ways time moves** (both user-controlled):
   - *Minutes per message* (default 30): added every time you send a message.
   - *Real-time tick* (off by default): every 5 real seconds the clock advances by the speed you pick — ×1 / ×2 / ×4 / ×8 game-minutes per tick.
@@ -43,7 +49,7 @@ only: X minutes per user message, plus an optional real-time tick.
 - **HUD bar.** A compact centred pill pinned to the top of the chat area (above the first message, stays while scrolling): weekday + date + time + day/night icon + speed pill + two icons. **Clock icon** = pause/resume the tick. **Gear icon** = small popover (speed, minutes/message, set date & time, "No clock here", reset). Dark, gold-accent theme. All CSS is namespaced (`aqclock-` prefix only) — no global selectors, no `!important`, nothing of SillyTavern's CSS is touched. Touch targets are 44px (mobile-first).
 - **Settings panel** (Extensions drawer): enable/disable, minutes per message, tick on/off + speed, start date/time, set the current chat's date/time, "new chats start in No clock here", reset current chat clock.
 
-## What v1.2 deliberately does NOT do (yet)
+## What v1.3 deliberately does NOT do (yet)
 
 - No seasons or weather — date only.
 - No automatic event triggers (no World Info entries are generated). The clock *informs* the model; it does not fire events by itself. That is the next layer.
@@ -53,7 +59,7 @@ only: X minutes per user message, plus an optional real-time tick.
 
 ## Install
 
-**Option A — SillyTavern server (Termux / PC):** unzip `ValleyClock-v1.2.zip`,
+**Option A — SillyTavern server (Termux / PC):** unzip `ValleyClock-v1.3.zip`,
 copy the `ValleyClock` folder into your extensions directory, then restart
 SillyTavern:
 
