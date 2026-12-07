@@ -88,14 +88,14 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
 }
 
 .aqclock-bar .aqclock-date {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.02em;
     color: var(--aqclock-muted);
     overflow: hidden;
@@ -126,8 +126,8 @@
 /* ---- Speed pill ---- */
 .aqclock-bar .aqclock-speed {
     flex: 0 0 auto;
-    min-width: 36px;
-    padding: 3px 7px;
+    min-width: 32px;
+    padding: 3px 6px;
     border: 1px solid var(--aqclock-accent);
     border-radius: 999px;
     background: var(--aqclock-accent-dim);
