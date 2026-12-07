@@ -55,6 +55,19 @@
 
             <hr class="sysHR" />
 
+            <b>Current clock (this chat)</b>
+            <small class="aqclock-note">Set the date and time of the chat you are in right now — applied immediately and saved with this chat. The start date above is only for new chats and Reset.</small>
+            <div class="aqclock-start-grid">
+                <label>Year <input id="aqclock-now-year" type="number" class="text_pole" min="1" max="9999" /></label>
+                <label>Month <input id="aqclock-now-month" type="number" class="text_pole" min="1" max="12" /></label>
+                <label>Day <input id="aqclock-now-day" type="number" class="text_pole" min="1" max="31" /></label>
+                <label>Hour <input id="aqclock-now-hour" type="number" class="text_pole" min="0" max="23" /></label>
+                <label>Minute <input id="aqclock-now-minute" type="number" class="text_pole" min="0" max="59" /></label>
+            </div>
+            <input id="aqclock-set-now-btn" class="menu_button" type="button" value="Set current chat clock" />
+
+            <hr class="sysHR" />
+
             <input id="aqclock-reset-btn" class="menu_button" type="button" value="Reset current chat clock" />
         </div>
     </div>
